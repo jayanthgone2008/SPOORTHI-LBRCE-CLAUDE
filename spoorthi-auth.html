@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SPOORTHI — Sign In</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --void: #05000F;
+    --violet: #4A1D9E;
+    --accent-cyan: #06D6C8;
+    --gold: #F59E0B;
+    --text-primary: #F8F4FF;
+    --text-secondary: #C4B5D9;
+    --text-muted: #7C6A96;
+    --glass-bg: rgba(255,255,255,0.04);
+    --glass-border: rgba(255,255,255,0.10);
+    --glass-border-bright: rgba(160,120,255,0.30);
+    --card-bg: rgba(74,29,158,0.10);
+    --error: #F87171;
+    --success: #34D399;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--void);
+    color: var(--text-primary);
+    min-height: 100vh;
+    display: flex;
+    overflow-x: hidden;
+  }
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-thumb { background: var(--violet); border-radius: 4px; }
+
+  /* ── LEFT PANEL ── */
+  .auth-left {
+    width: 45%;
+    min-height: 100vh;
+    background:
+      radial-gradient(ellipse 100% 60% at 50% 100%, rgba(249,115,22,0.4) 0%, transparent 50%),
+      radial-gradient(ellipse 80% 80% at 20% 20%, rgba(124,58,237,0.3) 0%, transparent 60%),
+      linear-gradient(180deg, #0A001A, #1A0533, #2D1060);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .left-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    pointer-events: none;
+  }
+  .left-content { position: relative; z-index: 1; text-align: center; }
+  .brand-logo {
+    font-family: 'Cinzel', serif;
+    font-size: 3rem;
+    font-weight: 900;
+    letter-spacing: 0.2em;
+    background: linear-gradient(135deg, #FFFFFF, #E9D5FF, #A78BFA, #06D6C8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    display: block;
+    margin-bottom: 0.5rem;
+  }
+  .brand-motto {
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 600;
+    margin-bottom: 0.4rem;
+  }
+  .brand-club {
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    font-weight: 500;
+    margin-bottom: 3rem;
+  }
+  .left-features {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    width: 100%;
+    max-width: 300px;
+  }
+  .left-feature {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    padding: 0.85rem 1rem;
+    backdrop-filter: blur(10px);
+    text-align: left;
+  }
+  .lf-icon {
+    width: 36px; height: 36px;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+  .lf-text h4 {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.1rem;
+  }
+  .lf-text p {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+  }
+  .left-bottom {
+    position: absolute;
+    bottom: 2rem;
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    letter-spacing: 0.05em;
+  }
+
+  /* ── RIGHT PANEL ── */
+  .auth-right {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    background: var(--void);
+    position: relative;
+  }
+  .auth-right::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 40% at 80% 20%, rgba(124,58,237,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 50% at 20% 80%, rgba(6,214,200,0.04) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .auth-card {
+    width: 100%;
+    max-width: 420px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── TABS ── */
+  .auth-tabs {
+    display: flex;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    padding: 4px;
+    margin-bottom: 2rem;
+  }
+  .auth-tab {
+    flex: 1;
+    padding: 0.6rem 1rem;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    border-radius: 9px;
+    transition: all 0.25s;
+    letter-spacing: 0.02em;
+  }
+  .auth-tab.active {
+    background: linear-gradient(135deg, #7C3AED, #4F46E5);
+    color: white;
+  }
+
+  .auth-panel { display: none; }
+  .auth-panel.active { display: block; }
+
+  /* ── FORM ── */
+  .auth-heading {
+    font-family: 'Cinzel', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 0.4rem;
+    letter-spacing: 0.04em;
+  }
+  .auth-subheading {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-bottom: 1.75rem;
+    line-height: 1.5;
+  }
+
+  /* Role selector */
+  .role-selector {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.6rem;
+    margin-bottom: 1.5rem;
+  }
+  .role-option {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.7rem 0.85rem;
+    border: 1px solid var(--glass-border);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--glass-bg);
+    backdrop-filter: blur(8px);
+  }
+  .role-option:hover {
+    border-color: rgba(167,139,250,0.4);
+  }
+  .role-option.selected {
+    border-color: var(--accent-cyan);
+    background: rgba(6,214,200,0.07);
+  }
+  .role-option input[type="radio"] { display: none; }
+  .role-dot {
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    border: 2px solid var(--text-muted);
+    flex-shrink: 0;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .role-option.selected .role-dot {
+    border-color: var(--accent-cyan);
+    background: var(--accent-cyan);
+  }
+  .role-option.selected .role-dot::after {
+    content: '';
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: white;
+  }
+  .role-icon-sm { font-size: 1rem; }
+  .role-label-text {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .form-group { margin-bottom: 1.1rem; }
+  .form-label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 0.45rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .form-input-wrap { position: relative; }
+  .form-input {
+    width: 100%;
+    padding: 0.8rem 1rem;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--glass-border);
+    border-radius: 10px;
+    color: var(--text-primary);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+    outline: none;
+  }
+  .form-input:focus {
+    border-color: rgba(167,139,250,0.5);
+    background: rgba(255,255,255,0.06);
+    box-shadow: 0 0 0 3px rgba(167,139,250,0.10);
+  }
+  .form-input.error {
+    border-color: rgba(248,113,113,0.6);
+    box-shadow: 0 0 0 3px rgba(248,113,113,0.08);
+  }
+  .form-input::placeholder { color: var(--text-muted); }
+  .input-icon {
+    position: absolute;
+    right: 0.9rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 0.9rem;
+    user-select: none;
+    transition: color 0.2s;
+  }
+  .input-icon:hover { color: var(--text-secondary); }
+  .form-error {
+    font-size: 0.72rem;
+    color: var(--error);
+    margin-top: 0.3rem;
+    display: none;
+  }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+
+  .form-footer-link {
+    text-align: right;
+    margin-top: -0.5rem;
+    margin-bottom: 1.25rem;
+  }
+  .form-footer-link a {
+    font-size: 0.78rem;
+    color: var(--accent-cyan);
+    text-decoration: none;
+    transition: opacity 0.2s;
+  }
+  .form-footer-link a:hover { opacity: 0.75; }
+
+  .btn-submit {
+    width: 100%;
+    padding: 0.9rem 1rem;
+    background: linear-gradient(135deg, #7C3AED, #4F46E5, #06D6C8);
+    border: none;
+    border-radius: 10px;
+    color: white;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s;
+    letter-spacing: 0.03em;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-submit::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .btn-submit:hover::before { opacity: 1; }
+  .btn-submit:hover { transform: translateY(-1px); box-shadow: 0 16px 40px rgba(124,58,237,0.4); }
+  .btn-submit:active { transform: translateY(0); }
+
+  .btn-submit.loading {
+    pointer-events: none;
+    opacity: 0.8;
+  }
+  .btn-spinner {
+    display: inline-block;
+    width: 16px; height: 16px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    vertical-align: middle;
+    margin-right: 0.5rem;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .auth-divider {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 1.25rem 0;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+  }
+  .auth-divider::before, .auth-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--glass-border);
+  }
+
+  .terms-text {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    text-align: center;
+    margin-top: 1.25rem;
+    line-height: 1.5;
+  }
+  .terms-text a {
+    color: var(--accent-cyan);
+    text-decoration: none;
+  }
+
+  /* Password strength */
+  .pw-strength {
+    margin-top: 0.5rem;
+    display: none;
+  }
+  .pw-bars {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 0.25rem;
+  }
+  .pw-bar {
+    flex: 1;
+    height: 3px;
+    border-radius: 2px;
+    background: rgba(255,255,255,0.1);
+    transition: background 0.3s;
+  }
+  .pw-label {
+    font-size: 0.68rem;
+    color: var(--text-muted);
+  }
+
+  /* Success screen */
+  .success-screen {
+    display: none;
+    text-align: center;
+    padding: 2rem 0;
+  }
+  .success-icon {
+    width: 72px; height: 72px;
+    border-radius: 50%;
+    background: rgba(52,211,153,0.12);
+    border: 2px solid rgba(52,211,153,0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.75rem;
+    margin: 0 auto 1.25rem;
+    animation: successPop 0.4s cubic-bezier(0.34,1.56,0.64,1) both;
+  }
+  @keyframes successPop {
+    from { transform: scale(0); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .success-title {
+    font-family: 'Cinzel', serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+    letter-spacing: 0.04em;
+  }
+  .success-desc {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+    margin-bottom: 1.75rem;
+  }
+
+  /* Forgot password panel */
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    text-decoration: none;
+    margin-bottom: 1.5rem;
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+  .back-link:hover { color: var(--text-primary); }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: rgba(5,0,15,0.95);
+    border: 1px solid var(--glass-border-bright);
+    border-radius: 12px;
+    padding: 0.85rem 1.5rem;
+    font-size: 0.85rem;
+    color: var(--text-primary);
+    font-weight: 500;
+    z-index: 9999;
+    transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    backdrop-filter: blur(20px);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.success { border-color: rgba(52,211,153,0.4); }
+  .toast.error { border-color: rgba(248,113,113,0.4); }
+
+  /* Mobile */
+  @media (max-width: 768px) {
+    body { flex-direction: column; }
+    .auth-left {
+      width: 100%;
+      min-height: auto;
+      padding: 2rem;
+    }
+    .left-features { display: none; }
+    .brand-logo { font-size: 2.25rem; margin-bottom: 0.25rem; }
+    .brand-club { margin-bottom: 0.5rem; }
+    .auth-right { padding: 1.5rem 1.25rem 2.5rem; }
+    .form-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LEFT PANEL -->
+<div class="auth-left">
+  <div class="left-orb" style="width:400px;height:400px;background:rgba(124,58,237,0.18);top:-100px;left:-100px;"></div>
+  <div class="left-orb" style="width:300px;height:300px;background:rgba(249,115,22,0.12);bottom:-50px;right:-50px;"></div>
+
+  <div class="left-content">
+    <span class="brand-logo">SPOORTHI</span>
+    <div class="brand-motto">Invoke Your Strength</div>
+    <div class="brand-club">Literary Club</div>
+
+    <div class="left-features">
+      <div class="left-feature">
+        <div class="lf-icon" style="background:rgba(6,214,200,0.12);border:1px solid rgba(6,214,200,0.25);">📋</div>
+        <div class="lf-text">
+          <h4>Smart Registration</h4>
+          <p>Register for events in seconds</p>
+        </div>
+      </div>
+      <div class="left-feature">
+        <div class="lf-icon" style="background:rgba(167,139,250,0.12);border:1px solid rgba(167,139,250,0.25);">📱</div>
+        <div class="lf-text">
+          <h4>QR Pass</h4>
+          <p>Your digital entry ticket</p>
+        </div>
+      </div>
+      <div class="left-feature">
+        <div class="lf-icon" style="background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.25);">🎓</div>
+        <div class="lf-text">
+          <h4>Certificates</h4>
+          <p>Download PDF instantly</p>
+        </div>
+      </div>
+      <div class="left-feature">
+        <div class="lf-icon" style="background:rgba(249,115,22,0.12);border:1px solid rgba(249,115,22,0.25);">📊</div>
+        <div class="lf-text">
+          <h4>Live Analytics</h4>
+          <p>Insights for coordinators</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="left-bottom">© 2025 SPOORTHI · Literary Club</div>
+</div>
+
+<!-- RIGHT PANEL -->
+<div class="auth-right">
+  <div class="auth-card">
+
+    <!-- Tabs -->
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchTab('signin', this)">Sign In</button>
+      <button class="auth-tab" onclick="switchTab('signup', this)">Create Account</button>
+    </div>
+
+    <!-- SIGN IN PANEL -->
+    <div class="auth-panel active" id="panel-signin">
+      <h1 class="auth-heading">Welcome Back</h1>
+      <p class="auth-subheading">Sign in to your SPOORTHI account to continue.</p>
+
+      <!-- Role selector -->
+      <div style="margin-bottom:1.25rem;">
+        <div class="form-label" style="margin-bottom:0.6rem;">Sign in as</div>
+        <div class="role-selector">
+          <label class="role-option selected" id="r-student">
+            <input type="radio" name="signin-role" value="student" checked onchange="selectRole(this.closest('.role-option'), 'signin')">
+            <div class="role-dot"></div>
+            <span class="role-icon-sm">🎓</span>
+            <span class="role-label-text">Student</span>
+          </label>
+          <label class="role-option" id="r-volunteer">
+            <input type="radio" name="signin-role" value="volunteer" onchange="selectRole(this.closest('.role-option'), 'signin')">
+            <div class="role-dot"></div>
+            <span class="role-icon-sm">🔦</span>
+            <span class="role-label-text">Volunteer</span>
+          </label>
+          <label class="role-option" id="r-coordinator">
+            <input type="radio" name="signin-role" value="coordinator" onchange="selectRole(this.closest('.role-option'), 'signin')">
+            <div class="role-dot"></div>
+            <span class="role-icon-sm">📋</span>
+            <span class="role-label-text">Coordinator</span>
+          </label>
+          <label class="role-option" id="r-admin">
+            <input type="radio" name="signin-role" value="admin" onchange="selectRole(this.closest('.role-option'), 'signin')">
+            <div class="role-dot"></div>
+            <span class="role-icon-sm">⚡</span>
+            <span class="role-label-text">Admin</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <div class="form-input-wrap">
+          <input type="email" class="form-input" id="signin-email" placeholder="you@college.edu.in" autocomplete="email">
+        </div>
+        <div class="form-error" id="err-signin-email">Please enter a valid email address.</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <div class="form-input-wrap">
+          <input type="password" class="form-input" id="signin-password" placeholder="••••••••" autocomplete="current-password">
+          <span class="input-icon" onclick="togglePw('signin-password', this)">👁</span>
+        </div>
+        <div class="form-error" id="err-signin-password">Password is required.</div>
+      </div>
+      <div class="form-footer-link">
+        <a href="#" onclick="switchPanel('forgot'); return false;">Forgot password?</a>
+      </div>
+
+      <button class="btn-submit" onclick="handleSignIn(this)">Sign In to SPOORTHI</button>
+
+      <div class="auth-divider">or</div>
+      <div style="text-align:center;font-size:0.82rem;color:var(--text-muted);">
+        Don't have an account?
+        <a href="#" onclick="switchTab('signup', document.querySelectorAll('.auth-tab')[1]); return false;" style="color:var(--accent-cyan);text-decoration:none;font-weight:600;"> Create one →</a>
+      </div>
+    </div>
+
+    <!-- SIGN UP PANEL -->
+    <div class="auth-panel" id="panel-signup">
+      <div id="signup-form-view">
+        <h1 class="auth-heading">Join SPOORTHI</h1>
+        <p class="auth-subheading">Create your student account to register for events.</p>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">First Name</label>
+            <input type="text" class="form-input" id="su-fname" placeholder="Arjun" autocomplete="given-name">
+            <div class="form-error" id="err-su-fname">Required</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Last Name</label>
+            <input type="text" class="form-input" id="su-lname" placeholder="Kumar" autocomplete="family-name">
+            <div class="form-error" id="err-su-lname">Required</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">College Email</label>
+          <input type="email" class="form-input" id="su-email" placeholder="21A31A0XXX@college.edu.in" autocomplete="email">
+          <div class="form-error" id="err-su-email">Enter a valid college email.</div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Roll Number</label>
+            <input type="text" class="form-input" id="su-roll" placeholder="21A31A0XXX">
+            <div class="form-error" id="err-su-roll">Required</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Mobile</label>
+            <input type="tel" class="form-input" id="su-mobile" placeholder="9XXXXXXXXX" autocomplete="tel">
+            <div class="form-error" id="err-su-mobile">10-digit number</div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Branch</label>
+            <select class="form-input" id="su-branch" style="appearance:none;cursor:pointer;">
+              <option value="" disabled selected>Select branch</option>
+              <option>CSE</option><option>ECE</option><option>EEE</option>
+              <option>MECH</option><option>CIVIL</option><option>IT</option>
+              <option>MBA</option><option>MCA</option><option>Other</option>
+            </select>
+            <div class="form-error" id="err-su-branch">Required</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Year</label>
+            <select class="form-input" id="su-year" style="appearance:none;cursor:pointer;">
+              <option value="" disabled selected>Year</option>
+              <option>1st Year</option><option>2nd Year</option>
+              <option>3rd Year</option><option>4th Year</option>
+            </select>
+            <div class="form-error" id="err-su-year">Required</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div class="form-input-wrap">
+            <input type="password" class="form-input" id="su-password" placeholder="Min. 8 characters" autocomplete="new-password" oninput="checkStrength(this.value)">
+            <span class="input-icon" onclick="togglePw('su-password', this)">👁</span>
+          </div>
+          <div class="pw-strength" id="pw-strength">
+            <div class="pw-bars">
+              <div class="pw-bar" id="pwb1"></div>
+              <div class="pw-bar" id="pwb2"></div>
+              <div class="pw-bar" id="pwb3"></div>
+              <div class="pw-bar" id="pwb4"></div>
+            </div>
+            <div class="pw-label" id="pw-label">Too short</div>
+          </div>
+          <div class="form-error" id="err-su-password">Min. 8 characters required.</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Confirm Password</label>
+          <div class="form-input-wrap">
+            <input type="password" class="form-input" id="su-confirm" placeholder="Re-enter password" autocomplete="new-password">
+            <span class="input-icon" onclick="togglePw('su-confirm', this)">👁</span>
+          </div>
+          <div class="form-error" id="err-su-confirm">Passwords do not match.</div>
+        </div>
+
+        <button class="btn-submit" onclick="handleSignUp(this)">Create My Account</button>
+
+        <div class="terms-text">
+          By creating an account, you agree to our
+          <a href="#">Terms of Use</a> and <a href="#">Privacy Policy</a>.
+        </div>
+      </div>
+
+      <!-- Success after signup -->
+      <div class="success-screen" id="signup-success">
+        <div class="success-icon">✉️</div>
+        <div class="success-title">Verify Your Email</div>
+        <p class="success-desc">
+          We've sent a verification link to your college email.<br>
+          Click the link to activate your SPOORTHI account.
+        </p>
+        <button class="btn-submit" onclick="switchTab('signin', document.querySelectorAll('.auth-tab')[0])">
+          Back to Sign In
+        </button>
+      </div>
+    </div>
+
+    <!-- FORGOT PASSWORD PANEL -->
+    <div class="auth-panel" id="panel-forgot">
+      <a class="back-link" onclick="switchPanel('signin')">← Back to Sign In</a>
+      <h1 class="auth-heading">Reset Password</h1>
+      <p class="auth-subheading">Enter your college email and we'll send you a reset link.</p>
+
+      <div id="forgot-form">
+        <div class="form-group">
+          <label class="form-label">College Email</label>
+          <input type="email" class="form-input" id="forgot-email" placeholder="you@college.edu.in">
+          <div class="form-error" id="err-forgot-email">Enter a valid email address.</div>
+        </div>
+        <button class="btn-submit" onclick="handleForgot(this)">Send Reset Link</button>
+      </div>
+
+      <div class="success-screen" id="forgot-success" style="padding-top:1rem;">
+        <div class="success-icon">📧</div>
+        <div class="success-title">Check Your Inbox</div>
+        <p class="success-desc">
+          A password reset link has been sent.<br>
+          It expires in 15 minutes.
+        </p>
+        <button class="btn-submit" onclick="switchPanel('signin')">Back to Sign In</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+  let activeTab = 'signin';
+  let activePanel = 'signin';
+
+  function switchTab(tab, btn) {
+    document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    switchPanel(tab);
+    activeTab = tab;
+    // Reset signup view
+    if (tab === 'signup') {
+      document.getElementById('signup-form-view').style.display = 'block';
+      document.getElementById('signup-success').style.display = 'none';
+    }
+  }
+
+  function switchPanel(name) {
+    document.querySelectorAll('.auth-panel').forEach(p => p.classList.remove('active'));
+    const panel = document.getElementById('panel-' + name);
+    if (panel) panel.classList.add('active');
+    activePanel = name;
+    // Update tab highlight for forgot
+    if (name === 'forgot') {
+      document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+    }
+  }
+
+  function selectRole(el, section) {
+    el.closest('.role-selector').querySelectorAll('.role-option').forEach(o => o.classList.remove('selected'));
+    el.classList.add('selected');
+  }
+
+  function togglePw(id, iconEl) {
+    const input = document.getElementById(id);
+    if (input.type === 'password') { input.type = 'text'; iconEl.textContent = '🔒'; }
+    else { input.type = 'password'; iconEl.textContent = '👁'; }
+  }
+
+  function checkStrength(value) {
+    const bars = [document.getElementById('pwb1'), document.getElementById('pwb2'), document.getElementById('pwb3'), document.getElementById('pwb4')];
+    const label = document.getElementById('pw-label');
+    const strength = document.getElementById('pw-strength');
+    strength.style.display = value.length ? 'block' : 'none';
+
+    let score = 0;
+    if (value.length >= 8) score++;
+    if (/[A-Z]/.test(value)) score++;
+    if (/[0-9]/.test(value)) score++;
+    if (/[^A-Za-z0-9]/.test(value)) score++;
+
+    const colors = ['#F87171', '#F59E0B', '#34D399', '#06D6C8'];
+    const labels = ['Too weak', 'Fair', 'Good', 'Strong'];
+    bars.forEach((b, i) => {
+      b.style.background = i < score ? colors[score - 1] : 'rgba(255,255,255,0.1)';
+    });
+    label.textContent = score ? labels[score - 1] : 'Too short';
+    label.style.color = score ? colors[score - 1] : 'var(--text-muted)';
+  }
+
+  function showError(id, show) {
+    const el = document.getElementById('err-' + id);
+    const input = document.getElementById(id);
+    if (el) el.style.display = show ? 'block' : 'none';
+    if (input) {
+      if (show) input.classList.add('error');
+      else input.classList.remove('error');
+    }
+  }
+
+  function showToast(msg, type = 'success') {
+    const t = document.getElementById('toast');
+    t.innerHTML = (type === 'success' ? '✅ ' : '❌ ') + msg;
+    t.className = 'toast ' + type;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  async function handleSignIn(btn) {
+    const email = document.getElementById('signin-email').value.trim();
+    const pw = document.getElementById('signin-password').value;
+    let valid = true;
+
+    if (!email || !/^[^@]+@[^@]+\.[^@]+$/.test(email)) { showError('signin-email', true); valid = false; } else showError('signin-email', false);
+    if (!pw) { showError('signin-password', true); valid = false; } else showError('signin-password', false);
+    if (!valid) return;
+
+    btn.innerHTML = '<span class="btn-spinner"></span> Signing in...';
+    btn.classList.add('loading');
+
+    await new Promise(r => setTimeout(r, 1400));
+
+    btn.innerHTML = 'Sign In to SPOORTHI';
+    btn.classList.remove('loading');
+
+    // Simulate role-based redirect
+    const role = document.querySelector('input[name="signin-role"]:checked')?.value || 'student';
+    showToast(`Welcome back! Redirecting to ${role} dashboard...`);
+    setTimeout(() => {
+      const routes = { student: 'spoorthi-student.html', volunteer: 'spoorthi-volunteer.html', coordinator: 'spoorthi-coordinator.html', admin: 'spoorthi-admin.html' };
+      window.location.href = routes[role] || 'spoorthi-student.html';
+    }, 1500);
+  }
+
+  async function handleSignUp(btn) {
+    const fields = ['su-fname','su-lname','su-email','su-roll','su-mobile','su-branch','su-year','su-password','su-confirm'];
+    let valid = true;
+
+    fields.forEach(id => {
+      const el = document.getElementById(id);
+      if (!el || !el.value.trim()) { showError(id, true); valid = false; }
+      else showError(id, false);
+    });
+
+    const pw = document.getElementById('su-password').value;
+    const confirm = document.getElementById('su-confirm').value;
+    if (pw !== confirm) { showError('su-confirm', true); valid = false; }
+    if (pw.length < 8) { showError('su-password', true); valid = false; }
+
+    const mobile = document.getElementById('su-mobile').value;
+    if (!/^\d{10}$/.test(mobile)) { showError('su-mobile', true); valid = false; }
+
+    if (!valid) return;
+
+    btn.innerHTML = '<span class="btn-spinner"></span> Creating account...';
+    btn.classList.add('loading');
+    await new Promise(r => setTimeout(r, 1600));
+    btn.innerHTML = 'Create My Account';
+    btn.classList.remove('loading');
+
+    document.getElementById('signup-form-view').style.display = 'none';
+    document.getElementById('signup-success').style.display = 'block';
+  }
+
+  async function handleForgot(btn) {
+    const email = document.getElementById('forgot-email').value.trim();
+    if (!email || !/^[^@]+@[^@]+\.[^@]+$/.test(email)) {
+      showError('forgot-email', true); return;
+    }
+    showError('forgot-email', false);
+    btn.innerHTML = '<span class="btn-spinner"></span> Sending...';
+    btn.classList.add('loading');
+    await new Promise(r => setTimeout(r, 1200));
+    document.getElementById('forgot-form').style.display = 'none';
+    document.getElementById('forgot-success').style.display = 'block';
+  }
+
+  // Enter key support
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      if (activePanel === 'signin') document.querySelector('#panel-signin .btn-submit')?.click();
+      if (activePanel === 'signup') document.querySelector('#panel-signup .btn-submit')?.click();
+      if (activePanel === 'forgot') document.querySelector('#panel-forgot .btn-submit')?.click();
+    }
+  });
+</script>
+</body>
+</html>

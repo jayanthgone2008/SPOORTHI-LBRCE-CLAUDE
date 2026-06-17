@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SPOORTHI — Admin Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --void: #05000F;
+    --sidebar-bg: #080015;
+    --violet: #4A1D9E;
+    --accent-cyan: #06D6C8;
+    --gold: #F59E0B;
+    --orange: #F97316;
+    --success: #34D399;
+    --error: #F87171;
+    --text-primary: #F8F4FF;
+    --text-secondary: #C4B5D9;
+    --text-muted: #7C6A96;
+    --glass-bg: rgba(255,255,255,0.04);
+    --glass-border: rgba(255,255,255,0.09);
+    --glass-border-bright: rgba(160,120,255,0.28);
+    --card-bg: rgba(74,29,158,0.09);
+    --sidebar-width: 240px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', sans-serif; background: var(--void); color: var(--text-primary); min-height: 100vh; display: flex; overflow-x: hidden; }
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-thumb { background: var(--violet); border-radius: 4px; }
+
+  /* ── SIDEBAR (reuse pattern) ── */
+  .sidebar {
+    width: var(--sidebar-width); min-height: 100vh;
+    background: var(--sidebar-bg);
+    border-right: 1px solid var(--glass-border);
+    display: flex; flex-direction: column;
+    position: fixed; left: 0; top: 0; bottom: 0; z-index: 100;
+    transition: transform 0.3s;
+  }
+  .sidebar-logo { padding: 1.5rem 1.25rem 1rem; border-bottom: 1px solid var(--glass-border); }
+  .sb-brand { font-family: 'Cinzel', serif; font-size: 1.1rem; font-weight: 900; letter-spacing: 0.15em; background: linear-gradient(135deg, #A78BFA, #06D6C8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; display: block; }
+  .sb-role-badge { display: inline-flex; align-items: center; gap: 0.3rem; margin-top: 0.4rem; padding: 0.25rem 0.65rem; border-radius: 100px; font-size: 0.65rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; background: rgba(249,115,22,0.12); border: 1px solid rgba(249,115,22,0.3); color: var(--orange); }
+  .sidebar-user { padding: 1rem 1.25rem; border-bottom: 1px solid var(--glass-border); display: flex; align-items: center; gap: 0.75rem; }
+  .user-avatar { width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, #F97316, #EF4444); display: flex; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: 700; color: white; flex-shrink: 0; border: 2px solid rgba(249,115,22,0.3); }
+  .user-info h4 { font-size: 0.82rem; font-weight: 600; color: var(--text-primary); }
+  .user-info p { font-size: 0.68rem; color: var(--text-muted); margin-top: 0.1rem; }
+  .sidebar-nav { flex: 1; padding: 1rem 0.75rem; display: flex; flex-direction: column; gap: 0.2rem; overflow-y: auto; }
+  .nav-section-label { font-size: 0.6rem; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-muted); padding: 0.75rem 0.5rem 0.35rem; }
+  .nav-item { display: flex; align-items: center; gap: 0.7rem; padding: 0.6rem 0.75rem; border-radius: 9px; cursor: pointer; transition: all 0.2s; color: var(--text-muted); font-size: 0.83rem; font-weight: 500; border: 1px solid transparent; }
+  .nav-item:hover { background: var(--glass-bg); color: var(--text-secondary); }
+  .nav-item.active { background: rgba(249,115,22,0.12); border-color: rgba(249,115,22,0.22); color: var(--text-primary); }
+  .nav-item.active .nav-icon { color: var(--orange); }
+  .nav-icon { font-size: 1rem; width: 18px; text-align: center; }
+  .nav-badge { margin-left: auto; background: var(--violet); color: white; font-size: 0.6rem; font-weight: 700; padding: 0.15rem 0.45rem; border-radius: 100px; }
+  .sidebar-bottom { padding: 0.75rem; border-top: 1px solid var(--glass-border); }
+  .btn-logout { width: 100%; display: flex; align-items: center; gap: 0.6rem; padding: 0.6rem 0.75rem; border-radius: 9px; border: 1px solid var(--glass-border); background: transparent; color: var(--text-muted); font-family: 'Inter', sans-serif; font-size: 0.82rem; cursor: pointer; transition: all 0.2s; }
+  .btn-logout:hover { border-color: rgba(248,113,113,0.3); color: #F87171; background: rgba(248,113,113,0.05); }
+
+  /* ── MAIN ── */
+  .main { margin-left: var(--sidebar-width); flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+  .topbar { height: 60px; border-bottom: 1px solid var(--glass-border); display: flex; align-items: center; justify-content: space-between; padding: 0 2rem; background: rgba(5,0,15,0.6); backdrop-filter: blur(20px); position: sticky; top: 0; z-index: 50; }
+  .topbar-title { font-family: 'Cinzel', serif; font-size: 0.95rem; font-weight: 700; letter-spacing: 0.08em; color: var(--text-primary); }
+  .topbar-right { display: flex; align-items: center; gap: 0.75rem; }
+  .topbar-btn { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--glass-border); background: var(--glass-bg); color: var(--text-muted); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; transition: all 0.2s; }
+  .topbar-btn:hover { border-color: var(--glass-border-bright); color: var(--text-primary); }
+  .menu-toggle { display: none; width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--glass-border); background: var(--glass-bg); color: var(--text-muted); cursor: pointer; align-items: center; justify-content: center; font-size: 1rem; }
+
+  .page-content { flex: 1; padding: 2rem; display: none; }
+  .page-content.active { display: block; }
+
+  /* ── CARDS ── */
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px,1fr)); gap: 1rem; margin-bottom: 2rem; }
+  .stat-card { background: var(--card-bg); border: 1px solid var(--glass-border); border-radius: 14px; padding: 1.25rem; transition: all 0.3s; position: relative; overflow: hidden; }
+  .stat-card::after { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--card-accent, linear-gradient(90deg,#7C3AED,#06D6C8)); opacity: 0.7; }
+  .stat-card:hover { border-color: var(--glass-border-bright); transform: translateY(-2px); }
+  .stat-icon { font-size: 1.5rem; margin-bottom: 0.75rem; display: block; }
+  .stat-number { font-family: 'Cinzel', serif; font-size: 2rem; font-weight: 700; color: var(--text-primary); line-height: 1; margin-bottom: 0.3rem; }
+  .stat-change { font-size: 0.7rem; margin-top: 0.2rem; font-weight: 600; }
+  .stat-change.up { color: var(--success); }
+  .stat-change.down { color: var(--error); }
+  .stat-label-text { font-size: 0.75rem; color: var(--text-muted); font-weight: 500; letter-spacing: 0.04em; }
+
+  .section-card { background: var(--card-bg); border: 1px solid var(--glass-border); border-radius: 16px; overflow: hidden; }
+  .card-header { padding: 1.1rem 1.25rem; border-bottom: 1px solid var(--glass-border); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; }
+  .card-title { font-size: 0.875rem; font-weight: 700; color: var(--text-primary); letter-spacing: 0.02em; }
+  .card-body { padding: 1.25rem; }
+  .card-action { font-size: 0.75rem; color: var(--accent-cyan); text-decoration: none; cursor: pointer; }
+
+  .two-col { display: grid; grid-template-columns: 1.5fr 1fr; gap: 1.25rem; margin-bottom: 1.25rem; }
+  .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.25rem; margin-bottom: 1.25rem; }
+
+  /* Chips */
+  .chip { padding: 0.2rem 0.6rem; border-radius: 100px; font-size: 0.65rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+  .chip-cyan { background: rgba(6,214,200,0.12); border: 1px solid rgba(6,214,200,0.35); color: var(--accent-cyan); }
+  .chip-gold { background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.35); color: var(--gold); }
+  .chip-green { background: rgba(52,211,153,0.12); border: 1px solid rgba(52,211,153,0.35); color: var(--success); }
+  .chip-red { background: rgba(248,113,113,0.12); border: 1px solid rgba(248,113,113,0.35); color: var(--error); }
+  .chip-orange { background: rgba(249,115,22,0.12); border: 1px solid rgba(249,115,22,0.35); color: var(--orange); }
+  .chip-muted { background: var(--glass-bg); border: 1px solid var(--glass-border); color: var(--text-muted); }
+
+  /* Table */
+  .data-table { width: 100%; border-collapse: collapse; }
+  .data-table th { padding: 0.75rem 1rem; text-align: left; font-size: 0.68rem; font-weight: 700; color: var(--text-muted); letter-spacing: 0.1em; text-transform: uppercase; border-bottom: 1px solid var(--glass-border); white-space: nowrap; }
+  .data-table td { padding: 0.85rem 1rem; font-size: 0.82rem; color: var(--text-secondary); border-bottom: 1px solid var(--glass-border); vertical-align: middle; }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table tr:hover td { background: rgba(255,255,255,0.02); }
+  .td-name { font-size: 0.85rem; font-weight: 600; color: var(--text-primary); }
+  .td-sub { font-size: 0.72rem; color: var(--text-muted); margin-top: 0.1rem; }
+
+  /* Buttons */
+  .btn-primary { padding: 0.55rem 1.1rem; background: linear-gradient(135deg,#7C3AED,#4F46E5); border: none; border-radius: 8px; color: white; font-family: 'Inter',sans-serif; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 0.4rem; }
+  .btn-primary:hover { opacity: 0.85; transform: translateY(-1px); }
+  .btn-outline { padding: 0.5rem 0.9rem; background: transparent; border: 1px solid var(--glass-border-bright); border-radius: 8px; color: var(--text-secondary); font-family: 'Inter',sans-serif; font-size: 0.78rem; font-weight: 600; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 0.35rem; }
+  .btn-outline:hover { border-color: var(--accent-cyan); color: var(--accent-cyan); }
+  .btn-danger { padding: 0.4rem 0.75rem; background: rgba(248,113,113,0.1); border: 1px solid rgba(248,113,113,0.3); border-radius: 7px; color: var(--error); font-family: 'Inter',sans-serif; font-size: 0.73rem; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+  .btn-danger:hover { background: rgba(248,113,113,0.2); }
+  .btn-sm { padding: 0.35rem 0.7rem; border-radius: 6px; font-size: 0.72rem; font-weight: 600; cursor: pointer; transition: all 0.2s; border: none; font-family: 'Inter',sans-serif; }
+  .btn-sm-primary { background: linear-gradient(135deg,#7C3AED,#4F46E5); color: white; }
+  .btn-sm-outline { background: transparent; border: 1px solid var(--glass-border); color: var(--text-muted); }
+  .btn-sm-outline:hover { border-color: var(--accent-cyan); color: var(--accent-cyan); }
+
+  /* Page header */
+  .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; gap: 1rem; flex-wrap: wrap; }
+  .page-heading { font-family: 'Cinzel', serif; font-size: 1.35rem; font-weight: 700; letter-spacing: 0.04em; }
+
+  /* Search */
+  .search-input { padding: 0.55rem 0.9rem; background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 9px; color: var(--text-primary); font-family: 'Inter',sans-serif; font-size: 0.83rem; outline: none; width: 200px; transition: all 0.2s; }
+  .search-input:focus { border-color: rgba(167,139,250,0.4); background: rgba(255,255,255,0.06); width: 240px; }
+  .search-input::placeholder { color: var(--text-muted); }
+  .filter-select { padding: 0.5rem 0.85rem; background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 9px; color: var(--text-secondary); font-family: 'Inter',sans-serif; font-size: 0.83rem; outline: none; cursor: pointer; }
+
+  /* Progress bars */
+  .progress-bar { height: 6px; background: rgba(255,255,255,0.08); border-radius: 3px; overflow: hidden; margin-top: 0.4rem; }
+  .progress-fill { height: 100%; border-radius: 3px; transition: width 1s ease; }
+
+  /* Event form modal */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(8px); z-index: 1000; display: none; align-items: center; justify-content: center; padding: 1.5rem; }
+  .modal-overlay.open { display: flex; }
+  .modal-box { background: #0C0020; border: 1px solid var(--glass-border-bright); border-radius: 20px; width: 100%; max-width: 580px; max-height: 90vh; overflow-y: auto; animation: modalIn 0.35s cubic-bezier(0.34,1.56,0.64,1) both; }
+  @keyframes modalIn { from { transform: scale(0.92) translateY(20px); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .modal-header { padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--glass-border); display: flex; align-items: center; justify-content: space-between; }
+  .modal-title { font-family: 'Cinzel', serif; font-size: 1.05rem; font-weight: 700; letter-spacing: 0.04em; }
+  .modal-close { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--glass-border); background: var(--glass-bg); color: var(--text-muted); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .modal-close:hover { border-color: var(--error); color: var(--error); }
+  .modal-body { padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; }
+  .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+  .fl { display: flex; flex-direction: column; gap: 0.4rem; }
+  .fl label { font-size: 0.72rem; font-weight: 600; color: var(--text-secondary); letter-spacing: 0.06em; text-transform: uppercase; }
+  .fi { width: 100%; padding: 0.75rem 1rem; background: rgba(255,255,255,0.04); border: 1px solid var(--glass-border); border-radius: 10px; color: var(--text-primary); font-family: 'Inter',sans-serif; font-size: 0.88rem; outline: none; transition: all 0.2s; }
+  .fi:focus { border-color: rgba(167,139,250,0.5); background: rgba(255,255,255,0.06); }
+  .fi::placeholder { color: var(--text-muted); }
+  textarea.fi { resize: vertical; min-height: 80px; }
+  select.fi { appearance: none; cursor: pointer; }
+
+  /* Chart containers */
+  .chart-wrap { position: relative; height: 200px; }
+
+  /* Assignment panel */
+  .assign-row { display: flex; align-items: center; justify-content: space-between; padding: 0.75rem 0; border-bottom: 1px solid var(--glass-border); gap: 0.75rem; }
+  .assign-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .assign-row:first-child { padding-top: 0; }
+  .assign-info { flex: 1; }
+  .assign-name { font-size: 0.83rem; font-weight: 600; color: var(--text-primary); }
+  .assign-sub { font-size: 0.72rem; color: var(--text-muted); margin-top: 0.1rem; }
+
+  /* Toast */
+  .toast { position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(100px); background: rgba(5,0,15,0.95); border: 1px solid var(--glass-border-bright); border-radius: 12px; padding: 0.85rem 1.5rem; font-size: 0.85rem; color: var(--text-primary); font-weight: 500; z-index: 9999; transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1); display: flex; align-items: center; gap: 0.5rem; backdrop-filter: blur(20px); }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 1100px) { .three-col { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 900px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .menu-toggle { display: flex; }
+    .two-col, .three-col { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 600px) { .page-content { padding: 1.25rem; } .stat-grid { grid-template-columns: repeat(2,1fr); } }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <span class="sb-brand">SPOORTHI</span>
+    <span class="sb-role-badge">⚡ Admin</span>
+  </div>
+  <div class="sidebar-user">
+    <div class="user-avatar">SA</div>
+    <div class="user-info"><h4>Suresh Admin</h4><p>System Administrator</p></div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Overview</div>
+    <a class="nav-item active" onclick="showPage('overview',this)"><span class="nav-icon">📊</span> Dashboard</a>
+    <a class="nav-item" onclick="showPage('analytics',this)"><span class="nav-icon">📈</span> Analytics</a>
+    <div class="nav-section-label">Events</div>
+    <a class="nav-item" onclick="showPage('events',this)"><span class="nav-icon">📅</span> Manage Events</a>
+    <a class="nav-item" onclick="showPage('participants',this)"><span class="nav-icon">👥</span> Participants <span class="nav-badge">248</span></a>
+    <a class="nav-item" onclick="showPage('attendance',this)"><span class="nav-icon">✅</span> Attendance</a>
+    <a class="nav-item" onclick="showPage('winners',this)"><span class="nav-icon">🏆</span> Winners</a>
+    <div class="nav-section-label">People</div>
+    <a class="nav-item" onclick="showPage('assignments',this)"><span class="nav-icon">🔗</span> Assignments</a>
+    <a class="nav-item" onclick="showPage('users',this)"><span class="nav-icon">👤</span> Users</a>
+    <div class="nav-section-label">Documents</div>
+    <a class="nav-item" onclick="showPage('certificates',this)"><span class="nav-icon">🎓</span> Certificates</a>
+    <a class="nav-item" onclick="showPage('reports',this)"><span class="nav-icon">📤</span> Reports</a>
+  </nav>
+  <div class="sidebar-bottom">
+    <button class="btn-logout" onclick="window.location.href='spoorthi-auth.html'">🚪 Sign Out</button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:0.75rem;">
+      <button class="menu-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+      <div class="topbar-title" id="topbarTitle">Admin Dashboard</div>
+    </div>
+    <div class="topbar-right">
+      <button class="btn-primary" onclick="openEventModal()">+ New Event</button>
+      <div class="topbar-btn" style="position:relative;">🔔<span style="position:absolute;top:-2px;right:-2px;width:7px;height:7px;border-radius:50%;background:var(--orange);border:1.5px solid var(--void);"></span></div>
+      <div class="user-avatar" style="width:32px;height:32px;font-size:0.72rem;cursor:pointer;">SA</div>
+    </div>
+  </div>
+
+  <!-- ── OVERVIEW PAGE ── -->
+  <div class="page-content active" id="page-overview">
+    <div class="page-header">
+      <div>
+        <div class="page-heading">Admin Dashboard</div>
+        <div style="font-size:0.82rem;color:var(--text-muted);margin-top:0.2rem;">Literary Club · SPOORTHI 2025 Season</div>
+      </div>
+      <button class="btn-outline" onclick="showPage('reports',null)">📤 Export Reports</button>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat-card" style="--card-accent:linear-gradient(90deg,#7C3AED,#A78BFA);">
+        <span class="stat-icon">👥</span>
+        <div class="stat-number">2,487</div>
+        <div class="stat-label-text">Total Registrations</div>
+        <div class="stat-change up">↑ 12% from last month</div>
+      </div>
+      <div class="stat-card" style="--card-accent:linear-gradient(90deg,#06D6C8,#34D399);">
+        <span class="stat-icon">📅</span>
+        <div class="stat-number">16</div>
+        <div class="stat-label-text">Total Events</div>
+        <div class="stat-change up">↑ 4 new this season</div>
+      </div>
+      <div class="stat-card" style="--card-accent:linear-gradient(90deg,#F59E0B,#F97316);">
+        <span class="stat-icon">✅</span>
+        <div class="stat-number">94%</div>
+        <div class="stat-label-text">Avg Attendance Rate</div>
+        <div class="stat-change up">↑ 3% vs last season</div>
+      </div>
+      <div class="stat-card" style="--card-accent:linear-gradient(90deg,#F97316,#EF4444);">
+        <span class="stat-icon">🎓</span>
+        <div class="stat-number">1,842</div>
+        <div class="stat-label-text">Certificates Issued</div>
+        <div class="stat-change up">↑ Auto-generated</div>
+      </div>
+      <div class="stat-card" style="--card-accent:linear-gradient(90deg,#4338CA,#818CF8);">
+        <span class="stat-icon">🔦</span>
+        <div class="stat-number">28</div>
+        <div class="stat-label-text">Active Volunteers</div>
+        <div class="stat-change up">↑ 8 new assignments</div>
+      </div>
+      <div class="stat-card" style="--card-accent:linear-gradient(90deg,#059669,#34D399);">
+        <span class="stat-icon">📋</span>
+        <div class="stat-number">12</div>
+        <div class="stat-label-text">Coordinators</div>
+        <div class="stat-change up">↑ All assigned</div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <!-- Registration chart -->
+      <div class="section-card">
+        <div class="card-header">
+          <div class="card-title">Registration Trend</div>
+          <select class="filter-select" style="font-size:0.75rem;padding:0.3rem 0.6rem;">
+            <option>Last 30 days</option><option>This season</option><option>All time</option>
+          </select>
+        </div>
+        <div class="card-body">
+          <div class="chart-wrap"><canvas id="regChart"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Department breakdown -->
+      <div class="section-card">
+        <div class="card-header">
+          <div class="card-title">Department Participation</div>
+        </div>
+        <div class="card-body">
+          <div class="chart-wrap"><canvas id="deptChart"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="three-col">
+      <!-- Recent registrations -->
+      <div class="section-card" style="grid-column: span 2;">
+        <div class="card-header">
+          <div class="card-title">Recent Registrations</div>
+          <a class="card-action" onclick="showPage('participants',null)">View all →</a>
+        </div>
+        <div class="card-body" style="padding:0;">
+          <table class="data-table">
+            <thead><tr>
+              <th>Student</th><th>Event</th><th>Date</th><th>Status</th><th>Actions</th>
+            </tr></thead>
+            <tbody>
+              <tr><td><div class="td-name">Priya Sharma</div><div class="td-sub">21A31A0203 · CSE-A</div></td><td>Stage Fiesta 2025</td><td>Jun 20</td><td><span class="chip chip-cyan">Confirmed</span></td><td><div style="display:flex;gap:0.4rem;"><button class="btn-sm btn-sm-outline">View</button></div></td></tr>
+              <tr><td><div class="td-name">Ravi Kumar</div><div class="td-sub">20A31A0478 · MECH</div></td><td>Voice of Strength</td><td>Jun 19</td><td><span class="chip chip-cyan">Confirmed</span></td><td><div style="display:flex;gap:0.4rem;"><button class="btn-sm btn-sm-outline">View</button></div></td></tr>
+              <tr><td><div class="td-name">Kavya Reddy</div><div class="td-sub">22A31A0124 · MBA</div></td><td>Ink & Imagination</td><td>Jun 18</td><td><span class="chip chip-gold">Pending</span></td><td><div style="display:flex;gap:0.4rem;"><button class="btn-sm btn-sm-outline">View</button></div></td></tr>
+              <tr><td><div class="td-name">Arjun Mehta</div><div class="td-sub">21A31A0512 · EEE</div></td><td>Canvas Chronicles</td><td>Jun 17</td><td><span class="chip chip-cyan">Confirmed</span></td><td><div style="display:flex;gap:0.4rem;"><button class="btn-sm btn-sm-outline">View</button></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Quick actions -->
+      <div class="section-card">
+        <div class="card-header"><div class="card-title">Quick Actions</div></div>
+        <div class="card-body" style="display:flex;flex-direction:column;gap:0.6rem;">
+          <button class="btn-primary" style="justify-content:center;" onclick="openEventModal()">➕ Create Event</button>
+          <button class="btn-outline" style="justify-content:center;" onclick="showPage('assignments',null)">🔗 Assign Volunteers</button>
+          <button class="btn-outline" style="justify-content:center;" onclick="showPage('certificates',null)">🎓 Generate Certs</button>
+          <button class="btn-outline" style="justify-content:center;" onclick="showPage('reports',null)">📤 Export Excel</button>
+          <button class="btn-outline" style="justify-content:center;" onclick="showPage('winners',null)">🏆 Set Winners</button>
+        </div>
+        <div class="card-header" style="border-top:1px solid var(--glass-border);border-bottom:none;"><div class="card-title">System Status</div></div>
+        <div class="card-body">
+          <div style="display:flex;flex-direction:column;gap:0.5rem;">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.8rem;"><span style="color:var(--text-muted);">Database</span><span class="chip chip-green">Healthy</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.8rem;"><span style="color:var(--text-muted);">Auth Service</span><span class="chip chip-green">Online</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.8rem;"><span style="color:var(--text-muted);">Storage</span><span class="chip chip-cyan">68% used</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.8rem;"><span style="color:var(--text-muted);">QR Service</span><span class="chip chip-green">Active</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── ANALYTICS PAGE ── -->
+  <div class="page-content" id="page-analytics">
+    <div class="page-header">
+      <div class="page-heading">Analytics</div>
+      <button class="btn-outline" onclick="showToast('Exporting to Excel...','success')">📤 Export Excel</button>
+    </div>
+    <div class="three-col">
+      <div class="section-card" style="grid-column:span 2;">
+        <div class="card-header"><div class="card-title">Attendance Trend by Event</div></div>
+        <div class="card-body"><div style="height:220px;"><canvas id="attendanceChart"></canvas></div></div>
+      </div>
+      <div class="section-card">
+        <div class="card-header"><div class="card-title">Year-wise Participation</div></div>
+        <div class="card-body"><div style="height:220px;"><canvas id="yearChart"></canvas></div></div>
+      </div>
+    </div>
+    <div class="three-col">
+      <div class="section-card">
+        <div class="card-header"><div class="card-title">Top Events by Registrations</div></div>
+        <div class="card-body">
+          <div style="display:flex;flex-direction:column;gap:0.85rem;">
+            <div><div style="display:flex;justify-content:space-between;font-size:0.8rem;margin-bottom:0.3rem;"><span>Stage Fiesta 2025</span><span style="color:var(--accent-cyan);font-weight:600;">486</span></div><div class="progress-bar"><div class="progress-fill" style="width:95%;background:linear-gradient(90deg,#7C3AED,#06D6C8);"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;font-size:0.8rem;margin-bottom:0.3rem;"><span>Voice of Strength</span><span style="color:var(--accent-cyan);font-weight:600;">382</span></div><div class="progress-bar"><div class="progress-fill" style="width:78%;background:linear-gradient(90deg,#F97316,#F59E0B);"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;font-size:0.8rem;margin-bottom:0.3rem;"><span>Ink & Imagination</span><span style="color:var(--accent-cyan);font-weight:600;">294</span></div><div class="progress-bar"><div class="progress-fill" style="width:60%;background:linear-gradient(90deg,#059669,#34D399);"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;font-size:0.8rem;margin-bottom:0.3rem;"><span>Canvas Chronicles</span><span style="color:var(--accent-cyan);font-weight:600;">218</span></div><div class="progress-bar"><div class="progress-fill" style="width:44%;background:linear-gradient(90deg,#4338CA,#818CF8);"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;font-size:0.8rem;margin-bottom:0.3rem;"><span>Rhythm Riot</span><span style="color:var(--accent-cyan);font-weight:600;">184</span></div><div class="progress-bar"><div class="progress-fill" style="width:37%;background:linear-gradient(90deg,#A21CAF,#E879F9);"></div></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="section-card">
+        <div class="card-header"><div class="card-title">Branch Distribution</div></div>
+        <div class="card-body"><div style="height:200px;"><canvas id="branchChart"></canvas></div></div>
+      </div>
+      <div class="section-card">
+        <div class="card-header"><div class="card-title">Key Metrics</div></div>
+        <div class="card-body" style="display:flex;flex-direction:column;gap:0.85rem;">
+          <div style="background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:10px;padding:0.85rem;"><div style="font-size:0.68rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.3rem;">Avg Registrations / Event</div><div style="font-family:'Cinzel',serif;font-size:1.75rem;font-weight:700;color:var(--accent-cyan);">155</div></div>
+          <div style="background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:10px;padding:0.85rem;"><div style="font-size:0.68rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.3rem;">Top Department</div><div style="font-family:'Cinzel',serif;font-size:1.1rem;font-weight:700;color:var(--gold);">CSE (34%)</div></div>
+          <div style="background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:10px;padding:0.85rem;"><div style="font-size:0.68rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.3rem;">Repeat Participants</div><div style="font-family:'Cinzel',serif;font-size:1.75rem;font-weight:700;color:var(--success);">68%</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── EVENTS MANAGEMENT PAGE ── -->
+  <div class="page-content" id="page-events">
+    <div class="page-header">
+      <div class="page-heading">Manage Events</div>
+      <div style="display:flex;gap:0.75rem;">
+        <input type="text" class="search-input" placeholder="🔍 Search events...">
+        <button class="btn-primary" onclick="openEventModal()">+ Create Event</button>
+      </div>
+    </div>
+    <div class="section-card">
+      <div class="card-body" style="padding:0;">
+        <table class="data-table">
+          <thead><tr><th>Event</th><th>Date</th><th>Venue</th><th>Registrations</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>
+            <tr><td><div class="td-name">🎭 Stage Fiesta 2025</div><div class="td-sub">3 sub-events · Drama</div></td><td>Jul 14–16, 2025</td><td>Main Auditorium</td><td><span style="color:var(--accent-cyan);font-weight:700;">486</span></td><td><span class="chip chip-cyan">Published</span></td><td><div style="display:flex;gap:0.4rem;"><button class="btn-sm btn-sm-primary" onclick="openEventModal()">Edit</button><button class="btn-sm btn-sm-outline" onclick="showPage('participants',null)">Participants</button><button class="btn-danger" onclick="showToast('Event archived','success')">Archive</button></div></td></tr>
+            <tr><td><div class="td-name">✍️ Ink & Imagination</div><div class="td-sub">2 sub-events · Literary</div></td><td>Jul 20, 2025</td><td>Seminar Hall A</td><td><span style="color:var(--accent-cyan);font-weight:700;">294</span></td><td><span class="chip chip-cyan">Published</span></td><td><div style="display:flex;gap:0.4rem;"><button class="btn-sm btn-sm-primary" onclick="openEventModal()">Edit</button><button class="btn-sm btn-sm-outline">Participants</button><button class="btn-danger">Archive</button></div></td></tr>
+            <tr><td><div class="td-name">🎤 Voice of Strength</div><div class="td-sub">2 sub-events · Oratory</div></td><td>Jul 25, 2025</td><td>Open Amphitheatre</td><td><span style="color:var(--accent-cyan);font-weight:700;">382</span></td><td><span class="chip chip-gold">Closing Soon</span></td><td><div style="display:flex;gap:0.4rem;"><button class="btn-sm btn-sm-primary" onclick="openEventModal()">Edit</button><button class="btn-sm btn-sm-outline">Participants</button><button class="btn-danger">Archive</button></div></td></tr>
+            <tr><td><div class="td-name">🧩 Trivia Thunder</div><div class="td-sub">1 sub-event · Quiz</div></td><td>Aug 2, 2025</td><td>Seminar Hall B</td><td><span style="color:var(--accent-cyan);font-weight:700;">162</span></td><td><span class="chip chip-red">Closed</span></td><td><div style="display:flex;gap:0.4rem;"><button class="btn-sm btn-sm-primary" onclick="openEventModal()">Edit</button><button class="btn-sm btn-sm-outline">Participants</button><button class="btn-danger">Archive</button></div></td></tr>
+            <tr><td><div class="td-name">🎨 Canvas Chronicles</div><div class="td-sub">3 sub-events · Visual Arts</div></td><td>Aug 5, 2025</td><td>Art Studio, Block C</td><td><span style="color:var(--accent-cyan);font-weight:700;">218</span></td><td><span class="chip chip-muted">Draft</span></td><td><div style="display:flex;gap:0.4rem;"><button class="btn-sm btn-sm-primary" onclick="openEventModal()">Edit</button><button class="btn-sm btn-sm-outline" onclick="showToast('Event published!','success')">Publish</button><button class="btn-danger">Delete</button></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── PARTICIPANTS PAGE ── -->
+  <div class="page-content" id="page-participants">
+    <div class="page-header">
+      <div class="page-heading">Participants</div>
+      <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+        <input type="text" class="search-input" placeholder="🔍 Search by name or roll...">
+        <select class="filter-select"><option>All Events</option><option>Stage Fiesta 2025</option><option>Ink & Imagination</option><option>Voice of Strength</option></select>
+        <button class="btn-outline" onclick="showToast('Exporting to Excel...','success')">📤 Export</button>
+      </div>
+    </div>
+    <div class="section-card">
+      <div class="card-body" style="padding:0;">
+        <table class="data-table">
+          <thead><tr><th>Student</th><th>Roll No.</th><th>Event</th><th>Sub-Event</th><th>Reg ID</th><th>Attendance</th></tr></thead>
+          <tbody>
+            <tr><td><div class="td-name">Priya Sharma</div><div class="td-sub">CSE-A · 3rd Year</div></td><td style="font-family:monospace;font-size:0.8rem;">21A31A0203</td><td>Stage Fiesta 2025</td><td>One-Act Play</td><td style="font-family:'Cinzel',serif;font-size:0.78rem;color:var(--accent-cyan);">SPR-0203</td><td><span class="chip chip-green">Present</span></td></tr>
+            <tr><td><div class="td-name">Ravi Kumar</div><div class="td-sub">MECH · 4th Year</div></td><td style="font-family:monospace;font-size:0.8rem;">20A31A0478</td><td>Voice of Strength</td><td>Debate</td><td style="font-family:'Cinzel',serif;font-size:0.78rem;color:var(--accent-cyan);">SPR-0478</td><td><span class="chip chip-gold">Upcoming</span></td></tr>
+            <tr><td><div class="td-name">Kavya Reddy</div><div class="td-sub">MBA · 2nd Year</div></td><td style="font-family:monospace;font-size:0.8rem;">22A31A0124</td><td>Ink & Imagination</td><td>Poetry Slam</td><td style="font-family:'Cinzel',serif;font-size:0.78rem;color:var(--accent-cyan);">SPR-0124</td><td><span class="chip chip-gold">Upcoming</span></td></tr>
+            <tr><td><div class="td-name">Arjun Kumar</div><div class="td-sub">CSE-B · 3rd Year</div></td><td style="font-family:monospace;font-size:0.8rem;">21A31A0512</td><td>Stage Fiesta 2025</td><td>Street Theatre</td><td style="font-family:'Cinzel',serif;font-size:0.78rem;color:var(--accent-cyan);">SPR-0512</td><td><span class="chip chip-gold">Upcoming</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── ASSIGNMENTS PAGE ── -->
+  <div class="page-content" id="page-assignments">
+    <div class="page-header">
+      <div class="page-heading">Assignments</div>
+      <button class="btn-primary" onclick="showToast('Assignment saved!','success')">+ New Assignment</button>
+    </div>
+    <div class="two-col">
+      <div class="section-card">
+        <div class="card-header"><div class="card-title">Coordinator Assignments</div></div>
+        <div class="card-body">
+          <div class="assign-row">
+            <div class="assign-info"><div class="assign-name">Dr. Ramesh Babu</div><div class="assign-sub">Coordinator</div></div>
+            <span style="font-size:0.8rem;color:var(--text-muted);">→</span>
+            <div class="assign-info" style="text-align:right;"><div class="assign-name">Stage Fiesta 2025</div><div class="assign-sub">Full event</div></div>
+            <button class="btn-danger" style="margin-left:0.5rem;" onclick="showToast('Assignment removed','success')">Remove</button>
+          </div>
+          <div class="assign-row">
+            <div class="assign-info"><div class="assign-name">Ms. Anitha Rao</div><div class="assign-sub">Coordinator</div></div>
+            <span style="font-size:0.8rem;color:var(--text-muted);">→</span>
+            <div class="assign-info" style="text-align:right;"><div class="assign-name">Ink & Imagination</div><div class="assign-sub">Full event</div></div>
+            <button class="btn-danger" style="margin-left:0.5rem;">Remove</button>
+          </div>
+          <div class="assign-row">
+            <div class="assign-info"><div class="assign-name">Mr. Vijay Prasad</div><div class="assign-sub">Coordinator</div></div>
+            <span style="font-size:0.8rem;color:var(--text-muted);">→</span>
+            <div class="assign-info" style="text-align:right;"><div class="assign-name">Voice of Strength</div><div class="assign-sub">Full event</div></div>
+            <button class="btn-danger" style="margin-left:0.5rem;">Remove</button>
+          </div>
+        </div>
+      </div>
+      <div class="section-card">
+        <div class="card-header"><div class="card-title">Volunteer Assignments</div></div>
+        <div class="card-body">
+          <div class="assign-row">
+            <div class="assign-info"><div class="assign-name">Sneha Patel</div><div class="assign-sub">Volunteer</div></div>
+            <span style="font-size:0.8rem;color:var(--text-muted);">→</span>
+            <div class="assign-info" style="text-align:right;"><div class="assign-name">Stage Fiesta 2025</div><div class="assign-sub">One-Act Play</div></div>
+            <button class="btn-danger" style="margin-left:0.5rem;" onclick="showToast('Assignment removed','success')">✕</button>
+          </div>
+          <div class="assign-row">
+            <div class="assign-info"><div class="assign-name">Kiran Verma</div><div class="assign-sub">Volunteer</div></div>
+            <span style="font-size:0.8rem;color:var(--text-muted);">→</span>
+            <div class="assign-info" style="text-align:right;"><div class="assign-name">Stage Fiesta 2025</div><div class="assign-sub">Street Theatre</div></div>
+            <button class="btn-danger" style="margin-left:0.5rem;">✕</button>
+          </div>
+          <div class="assign-row">
+            <div class="assign-info"><div class="assign-name">Divya Nair</div><div class="assign-sub">Volunteer</div></div>
+            <span style="font-size:0.8rem;color:var(--text-muted);">→</span>
+            <div class="assign-info" style="text-align:right;"><div class="assign-name">Ink & Imagination</div><div class="assign-sub">Full event</div></div>
+            <button class="btn-danger" style="margin-left:0.5rem;">✕</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── CERTIFICATES PAGE ── -->
+  <div class="page-content" id="page-certificates">
+    <div class="page-header">
+      <div class="page-heading">Certificate Management</div>
+      <div style="display:flex;gap:0.75rem;">
+        <button class="btn-outline" onclick="showToast('Bulk generating...','success')">🎓 Bulk Generate All</button>
+      </div>
+    </div>
+    <div class="section-card">
+      <div class="card-body" style="padding:0;">
+        <table class="data-table">
+          <thead><tr><th>Event</th><th>Type</th><th>Generated</th><th>Total</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>
+            <tr><td><div class="td-name">Speak Up 2024</div></td><td>Participation</td><td>260 / 260</td><td>260</td><td><span class="chip chip-green">Complete</span></td><td><button class="btn-sm btn-sm-outline" onclick="showToast('Re-generating...','success')">Regenerate</button></td></tr>
+            <tr><td><div class="td-name">Lexicon Fest 2024</div></td><td>Participation + Winner</td><td>182 / 182</td><td>182</td><td><span class="chip chip-green">Complete</span></td><td><button class="btn-sm btn-sm-outline">Regenerate</button></td></tr>
+            <tr><td><div class="td-name">Stage Fiesta 2025</div></td><td>Participation</td><td>0 / 486</td><td>486</td><td><span class="chip chip-gold">Pending Event</span></td><td><button class="btn-sm btn-sm-primary" onclick="showToast('Certificates queued for generation after event','success')">Schedule</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── WINNERS PAGE ── -->
+  <div class="page-content" id="page-winners">
+    <div class="page-header">
+      <div class="page-heading">Winners & Results</div>
+      <button class="btn-primary" onclick="showToast('Winner saved!','success')">+ Add Winner</button>
+    </div>
+    <div class="section-card">
+      <div class="card-body" style="padding:0;">
+        <table class="data-table">
+          <thead><tr><th>Event</th><th>Sub-Event</th><th>Position</th><th>Winner</th><th>Department</th><th>Actions</th></tr></thead>
+          <tbody>
+            <tr><td>Speak Up 2024</td><td>Extempore</td><td><span class="chip chip-gold">🥇 1st</span></td><td><div class="td-name">Kavya Reddy</div></td><td>MBA · 2nd Year</td><td><button class="btn-sm btn-sm-outline">Edit</button></td></tr>
+            <tr><td>Speak Up 2024</td><td>Extempore</td><td><span class="chip chip-muted">🥈 2nd</span></td><td><div class="td-name">Ravi Kumar</div></td><td>MECH · 4th Year</td><td><button class="btn-sm btn-sm-outline">Edit</button></td></tr>
+            <tr><td>Lexicon Fest 2024</td><td>Short Story</td><td><span class="chip chip-gold">🥇 1st</span></td><td><div class="td-name">Priya Sharma</div></td><td>CSE-A · 3rd Year</td><td><button class="btn-sm btn-sm-outline">Edit</button></td></tr>
+            <tr><td>Lexicon Fest 2024</td><td>Poetry Slam</td><td><span class="chip chip-gold">🥇 1st</span></td><td><div class="td-name">Arjun Mehta</div></td><td>EEE · 2nd Year</td><td><button class="btn-sm btn-sm-outline">Edit</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── ATTENDANCE PAGE ── -->
+  <div class="page-content" id="page-attendance">
+    <div class="page-header">
+      <div class="page-heading">Attendance Management</div>
+      <button class="btn-outline" onclick="showToast('Exported!','success')">📤 Export</button>
+    </div>
+    <div class="stat-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:1.5rem;">
+      <div class="stat-card" style="--card-accent:linear-gradient(90deg,#34D399,#06D6C8);"><span class="stat-icon">✅</span><div class="stat-number">94%</div><div class="stat-label-text">Overall Attendance</div></div>
+      <div class="stat-card" style="--card-accent:linear-gradient(90deg,#7C3AED,#A78BFA);"><span class="stat-icon">👤</span><div class="stat-number">2,338</div><div class="stat-label-text">Attended</div></div>
+      <div class="stat-card" style="--card-accent:linear-gradient(90deg,#F59E0B,#F97316);"><span class="stat-icon">❌</span><div class="stat-number">149</div><div class="stat-label-text">Absent</div></div>
+      <div class="stat-card" style="--card-accent:linear-gradient(90deg,#4338CA,#818CF8);"><span class="stat-icon">⏳</span><div class="stat-number">486</div><div class="stat-label-text">Upcoming</div></div>
+    </div>
+    <div class="section-card">
+      <div class="card-header"><div class="card-title">Attendance Records</div><input type="text" class="search-input" placeholder="🔍 Search..."></div>
+      <div class="card-body" style="padding:0;">
+        <table class="data-table">
+          <thead><tr><th>Event</th><th>Sub-Event</th><th>Total Registered</th><th>Attended</th><th>Absent</th><th>Rate</th></tr></thead>
+          <tbody>
+            <tr><td>Speak Up 2024</td><td>Extempore</td><td>120</td><td>116</td><td>4</td><td><span class="chip chip-green">97%</span></td></tr>
+            <tr><td>Speak Up 2024</td><td>Debate</td><td>140</td><td>130</td><td>10</td><td><span class="chip chip-green">93%</span></td></tr>
+            <tr><td>Lexicon Fest 2024</td><td>Short Story</td><td>90</td><td>86</td><td>4</td><td><span class="chip chip-green">96%</span></td></tr>
+            <tr><td>Lexicon Fest 2024</td><td>Poetry Slam</td><td>92</td><td>82</td><td>10</td><td><span class="chip chip-cyan">89%</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── REPORTS PAGE ── -->
+  <div class="page-content" id="page-reports">
+    <div class="page-header"><div class="page-heading">Reports & Exports</div></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1.25rem;">
+      <div class="section-card" style="cursor:pointer;" onclick="showToast('Generating report...','success')"><div class="card-body" style="text-align:center;padding:2rem;"><div style="font-size:2rem;margin-bottom:0.75rem;">📋</div><div style="font-weight:700;color:var(--text-primary);margin-bottom:0.35rem;">All Registrations</div><div style="font-size:0.8rem;color:var(--text-muted);">Full list with details</div><button class="btn-primary" style="margin-top:1.25rem;width:100%;justify-content:center;">Download Excel</button></div></div>
+      <div class="section-card" style="cursor:pointer;" onclick="showToast('Generating report...','success')"><div class="card-body" style="text-align:center;padding:2rem;"><div style="font-size:2rem;margin-bottom:0.75rem;">✅</div><div style="font-weight:700;color:var(--text-primary);margin-bottom:0.35rem;">Attendance Report</div><div style="font-size:0.8rem;color:var(--text-muted);">Marked vs absent breakdown</div><button class="btn-primary" style="margin-top:1.25rem;width:100%;justify-content:center;">Download Excel</button></div></div>
+      <div class="section-card" style="cursor:pointer;" onclick="showToast('Generating report...','success')"><div class="card-body" style="text-align:center;padding:2rem;"><div style="font-size:2rem;margin-bottom:0.75rem;">🏆</div><div style="font-weight:700;color:var(--text-primary);margin-bottom:0.35rem;">Winners Report</div><div style="font-size:0.8rem;color:var(--text-muted);">All positions by event</div><button class="btn-primary" style="margin-top:1.25rem;width:100%;justify-content:center;">Download Excel</button></div></div>
+      <div class="section-card" style="cursor:pointer;" onclick="showToast('Generating report...','success')"><div class="card-body" style="text-align:center;padding:2rem;"><div style="font-size:2rem;margin-bottom:0.75rem;">📊</div><div style="font-weight:700;color:var(--text-primary);margin-bottom:0.35rem;">Analytics Summary</div><div style="font-size:0.8rem;color:var(--text-muted);">Charts + KPIs</div><button class="btn-primary" style="margin-top:1.25rem;width:100%;justify-content:center;">Download Excel</button></div></div>
+    </div>
+  </div>
+
+  <!-- ── USERS PAGE ── -->
+  <div class="page-content" id="page-users">
+    <div class="page-header"><div class="page-heading">User Management</div><input type="text" class="search-input" placeholder="🔍 Search users..."></div>
+    <div class="section-card">
+      <div class="card-body" style="padding:0;">
+        <table class="data-table">
+          <thead><tr><th>Name</th><th>Roll / ID</th><th>Branch</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>
+            <tr><td><div class="td-name">Priya Sharma</div><div class="td-sub">priya@college.edu.in</div></td><td style="font-family:monospace;font-size:0.8rem;">21A31A0203</td><td>CSE-A</td><td><span class="chip chip-cyan">Student</span></td><td><span class="chip chip-green">Active</span></td><td><div style="display:flex;gap:0.35rem;"><button class="btn-sm btn-sm-outline">Edit</button><button class="btn-danger">Suspend</button></div></td></tr>
+            <tr><td><div class="td-name">Sneha Patel</div><div class="td-sub">sneha@college.edu.in</div></td><td style="font-family:monospace;font-size:0.8rem;">VOL-0012</td><td>ECE</td><td><span class="chip chip-gold">Volunteer</span></td><td><span class="chip chip-green">Active</span></td><td><div style="display:flex;gap:0.35rem;"><button class="btn-sm btn-sm-outline">Edit</button><button class="btn-danger">Suspend</button></div></td></tr>
+            <tr><td><div class="td-name">Dr. Ramesh Babu</div><div class="td-sub">ramesh@college.edu.in</div></td><td style="font-family:monospace;font-size:0.8rem;">COORD-003</td><td>Faculty</td><td><span class="chip chip-orange">Coordinator</span></td><td><span class="chip chip-green">Active</span></td><td><div style="display:flex;gap:0.35rem;"><button class="btn-sm btn-sm-outline">Edit</button><button class="btn-danger">Suspend</button></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<!-- CREATE/EDIT EVENT MODAL -->
+<div class="modal-overlay" id="eventModal" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title" id="eventModalTitle">Create New Event</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row-2">
+        <div class="fl"><label>Event Name</label><input type="text" class="fi" placeholder="e.g. Stage Fiesta 2025"></div>
+        <div class="fl"><label>Category</label><select class="fi"><option>Drama</option><option>Literary</option><option>Oratory</option><option>Visual Arts</option><option>Music</option><option>Quiz</option></select></div>
+      </div>
+      <div class="form-row-2">
+        <div class="fl"><label>Start Date</label><input type="date" class="fi"></div>
+        <div class="fl"><label>End Date</label><input type="date" class="fi"></div>
+      </div>
+      <div class="fl"><label>Venue</label><input type="text" class="fi" placeholder="e.g. Main Auditorium"></div>
+      <div class="fl"><label>Description</label><textarea class="fi" placeholder="Brief description of the event..."></textarea></div>
+      <div class="fl"><label>Rules & Instructions</label><textarea class="fi" style="min-height:60px;" placeholder="Rules for participants..."></textarea></div>
+      <div class="form-row-2">
+        <div class="fl"><label>Registration Fee</label><input type="text" class="fi" placeholder="₹ 0 for free"></div>
+        <div class="fl"><label>Status</label><select class="fi"><option>Draft</option><option>Published</option><option>Closed</option></select></div>
+      </div>
+      <div style="display:flex;gap:0.75rem;justify-content:flex-end;margin-top:0.5rem;">
+        <button class="btn-outline" onclick="closeModal()">Cancel</button>
+        <button class="btn-primary" onclick="saveEvent()">Save Event</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+  // ── NAVIGATION ──
+  const pages = ['overview','analytics','events','participants','assignments','users','certificates','reports','winners','attendance'];
+  const pageTitles = { overview:'Admin Dashboard', analytics:'Analytics', events:'Manage Events', participants:'Participants', assignments:'Assignments', users:'Users', certificates:'Certificates', reports:'Reports', winners:'Winners', attendance:'Attendance' };
+
+  function showPage(id, navEl) {
+    pages.forEach(p => document.getElementById('page-' + p).classList.remove('active'));
+    document.getElementById('page-' + id).classList.add('active');
+    document.getElementById('topbarTitle').textContent = pageTitles[id];
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    if (navEl) navEl.classList.add('active');
+    document.getElementById('sidebar').classList.remove('open');
+    window.scrollTo(0, 0);
+    // Render charts when analytics page shown
+    if (id === 'analytics') { setTimeout(renderAnalyticsCharts, 50); }
+  }
+
+  // ── CHARTS ──
+  const chartDefaults = {
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#7C6A96', font: { size: 11 } } },
+      y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#7C6A96', font: { size: 11 } } }
+    }
+  };
+
+  // Registration trend chart (main dashboard)
+  window.addEventListener('load', () => {
+    const ctx1 = document.getElementById('regChart')?.getContext('2d');
+    if (ctx1) {
+      const grad = ctx1.createLinearGradient(0, 0, 0, 200);
+      grad.addColorStop(0, 'rgba(124,58,237,0.4)');
+      grad.addColorStop(1, 'rgba(124,58,237,0)');
+      new Chart(ctx1, {
+        type: 'line',
+        data: {
+          labels: ['May 20','May 27','Jun 3','Jun 10','Jun 17','Jun 20'],
+          datasets: [{ data: [42,89,156,280,420,487], borderColor: '#7C3AED', backgroundColor: grad, fill: true, tension: 0.4, pointBackgroundColor: '#06D6C8', pointRadius: 4, borderWidth: 2 }]
+        },
+        options: { ...chartDefaults, plugins: { legend: { display: false } }, responsive: true, maintainAspectRatio: false }
+      });
+    }
+
+    // Dept pie chart (main dashboard)
+    const ctx2 = document.getElementById('deptChart')?.getContext('2d');
+    if (ctx2) {
+      new Chart(ctx2, {
+        type: 'doughnut',
+        data: {
+          labels: ['CSE','ECE','EEE','MECH','MBA','Other'],
+          datasets: [{ data: [34,18,14,12,11,11], backgroundColor: ['#7C3AED','#06D6C8','#F59E0B','#F97316','#34D399','#4338CA'], borderWidth: 0, hoverOffset: 6 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: true, position: 'right', labels: { color: '#C4B5D9', font: { size: 10 }, boxWidth: 12, padding: 8 } } } }
+      });
+    }
+  });
+
+  function renderAnalyticsCharts() {
+    if (window._analyticsRendered) return;
+    window._analyticsRendered = true;
+
+    const ctx3 = document.getElementById('attendanceChart')?.getContext('2d');
+    if (ctx3) {
+      new Chart(ctx3, {
+        type: 'bar',
+        data: {
+          labels: ['Speak Up 2024','Lexicon Fest','Expressions 2024','Voice of Strength','Stage Fiesta'],
+          datasets: [
+            { label: 'Attended', data: [246, 172, 320, 362, 0], backgroundColor: 'rgba(52,211,153,0.7)', borderRadius: 4 },
+            { label: 'Absent', data: [14, 10, 20, 20, 0], backgroundColor: 'rgba(248,113,113,0.5)', borderRadius: 4 }
+          ]
+        },
+        options: { ...chartDefaults, responsive: true, maintainAspectRatio: false, plugins: { legend: { display: true, labels: { color: '#C4B5D9', font: { size: 10 } } } } }
+      });
+    }
+
+    const ctx4 = document.getElementById('yearChart')?.getContext('2d');
+    if (ctx4) {
+      new Chart(ctx4, {
+        type: 'doughnut',
+        data: {
+          labels: ['1st Year','2nd Year','3rd Year','4th Year'],
+          datasets: [{ data: [28, 32, 25, 15], backgroundColor: ['#06D6C8','#7C3AED','#F59E0B','#F97316'], borderWidth: 0, hoverOffset: 6 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: true, position: 'bottom', labels: { color: '#C4B5D9', font: { size: 10 }, boxWidth: 12, padding: 6 } } } }
+      });
+    }
+
+    const ctx5 = document.getElementById('branchChart')?.getContext('2d');
+    if (ctx5) {
+      new Chart(ctx5, {
+        type: 'bar',
+        data: {
+          labels: ['CSE','ECE','EEE','MECH','MBA','IT','MCA'],
+          datasets: [{ data: [846, 448, 348, 298, 274, 198, 75], backgroundColor: 'rgba(124,58,237,0.6)', borderRadius: 4, hoverBackgroundColor: 'rgba(6,214,200,0.6)' }]
+        },
+        options: { ...chartDefaults, responsive: true, maintainAspectRatio: false, indexAxis: 'y' }
+      });
+    }
+  }
+
+  // ── MODAL ──
+  function openEventModal() {
+    document.getElementById('eventModal').classList.add('open');
+  }
+  function closeModal() {
+    document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('open'));
+  }
+  async function saveEvent() {
+    const btn = document.querySelector('#eventModal .btn-primary');
+    btn.textContent = 'Saving...';
+    await new Promise(r => setTimeout(r, 900));
+    closeModal();
+    btn.textContent = 'Save Event';
+    showToast('Event saved successfully!', 'success');
+  }
+
+  // ── TOAST ──
+  function showToast(msg, type = 'success') {
+    const t = document.getElementById('toast');
+    t.innerHTML = (type === 'success' ? '✅ ' : '❌ ') + msg;
+    t.className = 'toast show';
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+</script>
+</body>
+</html>
